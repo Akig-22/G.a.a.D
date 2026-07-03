@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:15
+    container_name: gaad_postgres_db
+    environment:
+      POSTGRES_USER: gaad_user
+      POSTGRES_PASSWORD: MonMotDePasseSuperSecurise2026
+      POSTGRES_DB: gaad_dev_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: gaad_fastapi_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/code/app
+      - ./requirements.txt:/code/requirements.txt
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+  frontend:
+    build: .
+    container_name: gaad_streamlit_frontend
+    ports:
+      - "8501:8501"
+    # Volume supprimé ici pour éviter le conflit OneDrive et forcer l'utilisation
+    # des fichiers copiés lors du 'docker build'
+    working_dir: /code
+    command: streamlit run app_demo.py --server.port 8501 --server.address 0.0.0.0
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
